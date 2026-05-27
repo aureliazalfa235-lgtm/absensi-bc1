@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi X PSPT 1 — SMKN 6 Tangsel</title>
+<meta property="og:title" content="Absensi Kelas X PSPT 1 — SMKN 6 Kota Tangerang Selatan">
+<meta property="og:description" content="Sistem Absensi Digital dengan Verifikasi Foto & Anti-Bolos">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════ */
+:root {
+  --bg:       #f0f4f8;
+  --surface:  #ffffff;
+  --card:     #ffffff;
+  --border:   #e2e8f0;
+  --border2:  #cbd5e1;
+
+  --blue:     #3b82f6;
+  --blue-d:   #2563eb;
+  --blue-lt:  #eff6ff;
+  --green:    #10b981;
+  --green-lt: #ecfdf5;
+  --yellow:   #f59e0b;
+  --yellow-lt:#fffbeb;
+  --red:      #ef4444;
+  --red-lt:   #fef2f2;
+  --cyan:     #06b6d4;
+  --cyan-lt:  #ecfeff;
+  --gray:     #94a3b8;
+  --gray-lt:  #f8fafc;
+
+  --text:     #0f172a;
+  --text-2:   #475569;
+  --text-3:   #94a3b8;
+
+  --radius:   12px;
+  --radius-sm:8px;
+  --shadow:   0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  --shadow-md:0 4px 12px rgba(0,0,0,.10), 0 8px 32px rgba(0,0,0,.08);
+}
+
+/* ═══════════════════════════════════
+   BASE RESET
+═══════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: 'Poppins', sans-serif; cursor: pointer; }
+input, select { font-family: 'Poppins', sans-serif; }
+.hidden { display: none !important; }
+
+/* ═══════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════ */
+#loginScreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #dbeafe 0%, #f0f4f8 50%, #dcfce7 100%);
+  position: relative;
+  overflow: hidden;
+}
+#loginScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 20% 20%, rgba(59,130,246,.12) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 80%, rgba(16,185,129,.12) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  padding: 2.5rem 2rem;
+  width: min(420px, 96vw);
+  position: relative;
+  z-index: 1;
+}
+.login-logo {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 4px 14px rgba(59,130,246,.35);
+}
+.login-logo svg { color: #fff; }
+.login-title {
+  font-size: 1.5rem; font-weight: 700; color: var(--text);
+  line-height: 1.2; margin-bottom: 4px;
+}
+.login-sub {
+  font-size: .75rem; color: var(--text-2); font-weight: 400;
+  margin-bottom: 1.75rem;
+}
+
+.role-tabs {
+  display: flex; gap: .5rem; margin-bottom: 1.5rem;
+  background: var(--bg); border-radius: var(--radius-sm);
+  padding: .25rem;
+}
+.role-tab {
+  flex: 1; padding: .45rem .5rem;
+  background: transparent; border: none;
+  border-radius: 6px;
+  font-size: .72rem; font-weight: 500; color: var(--text-2);
+  transition: all .2s; white-space: nowrap;
+}
+.role-tab.active {
+  background: var(--surface);
+  color: var(--blue);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+
+.form-group { margin-bottom: 1rem; }
+.form-label {
+  display: block; font-size: .72rem; font-weight: 600;
+  color: var(--text-2); margin-bottom: .4rem; letter-spacing: .03em;
+}
+.form-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: .65rem .875rem;
+  font-size: .875rem; color: var(--text);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+  background: #fff;
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-d));
+  color: #fff; border: none;
+  border-radius: var(--radius-sm);
+  padding: .75rem 1rem;
+  font-size: .875rem; font-weight: 600;
+  letter-spacing: .02em;
+  transition: all .2s;
+  box-shadow: 0 2px 8px rgba(59,130,246,.3);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--blue-d), #1d4ed8);
+  box-shadow: 0 4px 16px rgba(59,130,246,.4);
+  transform: translateY(-1px);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.login-error {
+  text-align: center; font-size: .72rem; font-weight: 500;
+  color: var(--red); margin-top: .75rem; min-height: 1rem;
+}
+.login-info {
+  margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);
+  font-size: .7rem; color: var(--text-3); line-height: 2;
+}
+
+/* ═══════════════════════════════════
+   TOPBAR
+═══════════════════════════════════ */
+#mainApp { display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: .75rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 0 var(--border), var(--shadow);
+  gap: .75rem;
+}
+.brand { display: flex; align-items: center; gap: .75rem; }
+.brand-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.brand-icon svg { color: #fff; }
+.brand-name { font-size: 1rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+.brand-sub { font-size: .65rem; color: var(--text-3); font-weight: 400; }
+
+.topbar-right { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+
+.badge {
+  font-size: .65rem; font-weight: 600; letter-spacing: .04em;
+  padding: .3rem .7rem; border-radius: 999px;
+}
+.badge-blue { background: var(--blue-lt); color: var(--blue); }
+.badge-live {
+  background: #fef2f2; color: var(--red);
+  display: flex; align-items: center; gap: 5px;
+}
+.dot-live {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red); animation: pulse-live 1.5s infinite;
+}
+@keyframes pulse-live {
+  0%,100%{opacity:1; transform:scale(1)}
+  50%{opacity:.5; transform:scale(.8)}
+}
+
+.btn-logout {
+  font-size: .72rem; font-weight: 500;
+  color: var(--text-2); background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px; padding: .3rem .75rem;
+  transition: all .2s;
+}
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+/* ═══════════════════════════════════
+   NAV TABS
+═══════════════════════════════════ */
+.nav-tabs {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; overflow-x: auto;
+  padding: 0 1.5rem; gap: .25rem;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  font-size: .72rem; font-weight: 500;
+  color: var(--text-3);
+  padding: .75rem .875rem;
+  background: transparent; border: none;
+  border-bottom: 2.5px solid transparent;
+  transition: all .2s; white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text-2); }
+.nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+/* ═══════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════ */
+.main-content { padding: 1.5rem; max-width: 980px; margin: 0 auto; width: 100%; }
+
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem; flex-wrap: wrap; gap: .75rem;
+}
+.section-title {
+  font-size: 1.15rem; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: .625rem;
+}
+.section-title-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--blue); flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(59,130,246,.5);
+}
+
+.date-pill {
+  font-size: .72rem; font-weight: 500;
+  color: var(--text-2); background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 999px; padding: .3rem .875rem;
+  display: flex; align-items: center; gap: .4rem;
+}
+
+/* ═══════════════════════════════════
+   ALERTS / BANNERS
+═══════════════════════════════════ */
+.alert {
+  border-radius: var(--radius-sm);
+  padding: .75rem 1rem;
+  font-size: .78rem; font-weight: 500;
+  margin-bottom: 1rem; display: flex; align-items: flex-start; gap: .625rem;
+}
+.alert-warning { background: var(--yellow-lt); color: #92400e; border: 1px solid #fde68a; }
+.alert-info { background: var(--blue-lt); color: #1d4ed8; border: 1px solid #bfdbfe; }
+.alert-success { background: var(--green-lt); color: #065f46; border: 1px solid #a7f3d0; }
+.alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+/* ═══════════════════════════════════
+   INPUT ATTENDANCE TABLE
+═══════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .5rem;
+}
+.card-title { font-size: .875rem; font-weight: 600; color: var(--text); }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+.attendance-table { width: 100%; border-collapse: collapse; }
+.attendance-table th {
+  padding: .75rem 1rem;
+  font-size: .65rem; font-weight: 600; letter-spacing: .06em;
+  color: var(--text-3); text-transform: uppercase;
+  background: var(--gray-lt);
+  text-align: left; white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.attendance-table td {
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle; font-size: .85rem;
+}
+/* Zebra striping */
+.attendance-table tbody tr:nth-child(even) td { background: #fafbfc; }
+.attendance-table tbody tr:last-child td { border-bottom: none; }
+.attendance-table tbody tr:hover td { background: var(--blue-lt) !important; }
+
+.student-no {
+  font-size: .72rem; font-weight: 600; color: var(--text-3);
+  width: 42px;
+}
+.student-name { font-weight: 600; color: var(--text); }
+.gender-pill {
+  display: inline-block; font-size: .6rem; font-weight: 600;
+  padding: .15rem .45rem; border-radius: 999px;
+}
+.gender-l { background: var(--blue-lt); color: var(--blue); }
+.gender-p { background: #fdf2f8; color: #9d174d; }
+
+/* Status buttons */
+.status-group { display: flex; gap: .35rem; flex-wrap: wrap; }
+.status-btn {
+  padding: .35rem .7rem;
+  font-size: .68rem; font-weight: 600;
+  border-radius: 6px; border: 1.5px solid;
+  background: transparent;
+  transition: all .15s; white-space: nowrap;
+}
+.status-btn:disabled { opacity: .35; cursor: not-allowed; }
+.status-btn.hadir  { border-color: var(--green); color: var(--green); }
+.status-btn.sakit  { border-color: var(--yellow); color: #b45309; }
+.status-btn.izin   { border-color: var(--cyan); color: var(--cyan); }
+.status-btn.tk     { border-color: var(--gray); color: var(--gray); }
+.status-btn.hadir.active  { background: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(16,185,129,.35); }
+.status-btn.sakit.active  { background: var(--yellow); color: #fff; box-shadow: 0 2px 8px rgba(245,158,11,.35); }
+.status-btn.izin.active   { background: var(--cyan); color: #fff; box-shadow: 0 2px 8px rgba(6,182,212,.35); }
+.status-btn.tk.active     { background: var(--gray); color: #fff; }
+.status-btn:not(:disabled):hover { opacity: .85; transform: translateY(-1px); }
+
+.no-action {
+  font-size: .68rem; color: var(--text-3);
+  padding: .3rem .6rem; border: 1px dashed var(--border2);
+  border-radius: 6px; display: inline-block;
+}
+
+/* Foto thumbnail */
+.foto-thumb {
+  width: 44px; height: 44px; object-fit: cover;
+  border-radius: 8px; border: 1.5px solid var(--border2);
+  cursor: pointer; transition: transform .2s, box-shadow .2s;
+}
+.foto-thumb:hover { transform: scale(1.1); box-shadow: var(--shadow); }
+.no-foto {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); border: 1.5px dashed var(--border2);
+  border-radius: 8px; font-size: .7rem; color: var(--text-3);
+}
+
+/* ═══════════════════════════════════
+   ACTION BAR
+═══════════════════════════════════ */
+.action-bar {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-top: 1.25rem; flex-wrap: wrap; gap: .75rem;
+}
+.summary-bar {
+  font-size: .72rem; font-weight: 500; color: var(--text-2);
+  display: flex; gap: .75rem; flex-wrap: wrap;
+}
+.summary-chip {
+  display: flex; align-items: center; gap: .25rem;
+  padding: .2rem .5rem; border-radius: 999px;
+}
+.chip-h { background: var(--green-lt); color: var(--green); }
+.chip-s { background: var(--yellow-lt); color: #b45309; }
+.chip-i { background: var(--cyan-lt); color: var(--cyan); }
+.chip-a { background: var(--red-lt); color: var(--red); }
+.chip-n { background: var(--gray-lt); color: var(--gray); }
+
+.btn-save {
+  background: linear-gradient(135deg, var(--blue), var(--blue-d));
+  color: #fff; border: none;
+  border-radius: var(--radius-sm);
+  padding: .65rem 1.5rem;
+  font-size: .875rem; font-weight: 600;
+  transition: all .2s;
+  box-shadow: 0 2px 8px rgba(59,130,246,.3);
+}
+.btn-save:hover:not(:disabled) {
+  box-shadow: 0 4px 16px rgba(59,130,246,.4);
+  transform: translateY(-1px);
+}
+.btn-save:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+/* Set all bar */
+.quick-bar {
+  display: flex; gap: .5rem; margin-bottom: 1rem;
+  flex-wrap: wrap; align-items: center;
+}
+.quick-label { font-size: .68rem; font-weight: 600; color: var(--text-3); }
+.btn-quick {
+  font-size: .68rem; font-weight: 600; padding: .3rem .7rem;
+  border-radius: 6px; border: 1.5px solid; background: transparent;
+  transition: all .15s;
+}
+.btn-quick.hadir { border-color: var(--green); color: var(--green); }
+.btn-quick.reset { border-color: var(--border2); color: var(--text-3); }
+.btn-quick:hover { opacity: .8; }
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: var(--text);
+  color: #fff;
+  padding: .75rem 1.125rem;
+  border-radius: var(--radius-sm);
+  font-size: .78rem; font-weight: 500;
+  z-index: 300;
+  box-shadow: var(--shadow-md);
+  transform: translateY(12px); opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  max-width: 320px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.error { background: var(--red); }
+#toast.success { background: var(--green); }
+
+/* ═══════════════════════════════════
+   REKAP TABLE
+═══════════════════════════════════ */
+.rekap-table { width: 100%; border-collapse: collapse; }
+.rekap-table th {
+  padding: .7rem 1rem;
+  font-size: .65rem; font-weight: 600; letter-spacing: .06em;
+  color: var(--text-3); text-transform: uppercase;
+  background: var(--gray-lt);
+  text-align: left; white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.rekap-table td {
+  padding: .65rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: .82rem;
+}
+.rekap-table tbody tr:nth-child(even) td { background: #fafbfc; }
+.rekap-table tbody tr:last-child td { border-bottom: none; }
+.rekap-table tbody tr:hover td { background: var(--blue-lt) !important; }
+
+.pill {
+  display: inline-block; padding: .18rem .6rem;
+  border-radius: 999px; font-size: .65rem; font-weight: 600;
+}
+.pill-h { background: var(--green-lt); color: var(--green); }
+.pill-s { background: var(--yellow-lt); color: #b45309; }
+.pill-i { background: var(--cyan-lt); color: var(--cyan); }
+.pill-a { background: var(--red-lt); color: var(--red); }
+.pill-tk { background: var(--gray-lt); color: var(--gray); }
+
+/* Filter bar */
+.filter-bar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.filter-select {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: .72rem; font-weight: 500;
+  padding: .4rem .75rem; outline: none; cursor: pointer;
+  transition: border-color .2s;
+}
+.filter-select:focus { border-color: var(--blue); }
+
+/* Admin actions */
+.admin-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.btn-export {
+  background: var(--green-lt); color: var(--green);
+  border: 1.5px solid var(--green); border-radius: var(--radius-sm);
+  font-size: .72rem; font-weight: 600;
+  padding: .4rem .875rem; transition: all .2s;
+}
+.btn-export:hover { background: var(--green); color: #fff; }
+
+.btn-danger {
+  background: var(--red-lt); color: var(--red);
+  border: 1.5px solid var(--red); border-radius: var(--radius-sm);
+  font-size: .72rem; font-weight: 600;
+  padding: .4rem .875rem; transition: all .2s;
+}
+.btn-danger:hover { background: var(--red); color: #fff; }
+
+/* ═══════════════════════════════════
+   STATS
+═══════════════════════════════════ */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr));
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem 1rem;
+  text-align: center; position: relative; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.stat-h::before { background: var(--green); }
+.stat-s::before { background: var(--yellow); }
+.stat-i::before { background: var(--cyan); }
+.stat-a::before { background: var(--red); }
+.stat-num { font-size: 2.25rem; font-weight: 700; color: var(--text); line-height: 1; }
+.stat-label { font-size: .65rem; font-weight: 600; color: var(--text-3); margin-top: 4px; letter-spacing: .05em; text-transform: uppercase; }
+
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.chart-label { font-size: .7rem; font-weight: 600; color: var(--text-3); margin-bottom: .875rem; text-transform: uppercase; letter-spacing: .04em; }
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.65);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  width: min(480px, 95vw); max-height: 90vh; overflow-y: auto;
+}
+.modal-header {
+  padding: 1.125rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-size: .95rem; font-weight: 700; color: var(--text); }
+.modal-body { padding: 1.25rem; }
+
+.btn-close {
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 8px; color: var(--text-2);
+  font-size: .72rem; font-weight: 500;
+  padding: .3rem .6rem; transition: all .2s;
+}
+.btn-close:hover { border-color: var(--red); color: var(--red); }
+
+/* Camera */
+#cameraView { width: 100%; border-radius: var(--radius-sm); background: #000; display: block; max-height: 280px; object-fit: cover; }
+.camera-ctrl { display: flex; gap: .5rem; margin-top: .75rem; flex-wrap: wrap; }
+.btn-cam {
+  font-size: .72rem; font-weight: 600; padding: .6rem 1rem;
+  border-radius: var(--radius-sm); border: 1.5px solid;
+  flex: 1; white-space: nowrap; transition: all .2s;
+}
+.btn-cam.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-cam.secondary { background: transparent; color: var(--blue); border-color: var(--blue); }
+.btn-cam.danger { background: transparent; color: var(--red); border-color: var(--red); }
+.btn-cam:hover { opacity: .85; }
+
+.photo-info {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: .625rem .875rem;
+  font-size: .68rem; color: var(--text-2); line-height: 1.9;
+  margin-top: .625rem;
+}
+
+/* Upload zone */
+.upload-zone {
+  border: 2px dashed var(--border2); border-radius: var(--radius-sm);
+  padding: 1.5rem; text-align: center; cursor: pointer;
+  transition: border-color .2s; position: relative;
+}
+.upload-zone:hover { border-color: var(--blue); }
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-zone-text { font-size: .72rem; color: var(--text-3); line-height: 1.8; }
+
+.upload-preview {
+  margin-top: .75rem; display: flex; align-items: center; gap: .75rem;
+  background: var(--green-lt); border: 1px solid #a7f3d0;
+  border-radius: var(--radius-sm); padding: .75rem;
+}
+.upload-icon { font-size: 1.5rem; }
+.upload-filename { font-size: .72rem; font-weight: 600; color: var(--green); }
+
+/* ═══════════════════════════════════
+   SURAT TAB
+═══════════════════════════════════ */
+.info-card {
+  background: var(--blue-lt); border: 1px solid #bfdbfe;
+  border-radius: var(--radius-sm);
+  padding: .875rem 1rem; margin-bottom: 1.25rem;
+  font-size: .78rem; color: #1d4ed8; line-height: 1.7;
+}
+
+/* ═══════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 999px; }
+
+/* ═══════════════════════════════════
+   MOBILE
+═══════════════════════════════════ */
+@media (max-width: 640px) {
+  .topbar { padding: .625rem 1rem; }
+  .main-content { padding: 1rem; }
+  .brand-name { font-size: .9rem; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .topbar-right { gap: .35rem; }
+  .login-card { padding: 2rem 1.25rem; }
+  .attendance-table td, .attendance-table th { padding: .6rem .75rem; }
+  .btn-save { padding: .6rem 1.125rem; font-size: .8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </div>
+    <div class="login-title">Absensi X PSPT 1</div>
+    <div class="login-sub">SMKN 6 Kota Tangerang Selatan • Sistem Absensi Digital</div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('siswa')">🎓 Siswa</button>
+      <button class="role-tab" onclick="setRole('sekretaris')">📋 Sekretaris</button>
+      <button class="role-tab" onclick="setRole('walikelas')">👨‍🏫 Wali Kelas</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" id="loginUserLabel">NIS / USERNAME</label>
+      <input class="form-input" type="text" id="loginUser" placeholder="Contoh: nis_01"
+        onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">KODE AKSES</label>
+      <input class="form-input" type="password" id="loginPass" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()">Masuk →</button>
+    <div class="login-error" id="loginError"></div>
+
+    <div class="login-info">
+      ⚠️ Siswa: wajib selfie saat hadir<br>
+      📄 Izin/Sakit: wajib unggah bukti surat (maks 15:20)<br>
+      ⏰ Jam absensi: 05:00–10:00 (Senin–Jum'at)
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN APP ═══════════ -->
+<div id="mainApp" class="hidden">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Absensi X PSPT 1</div>
+        <div class="brand-sub">SMKN 6 Kota Tangerang Selatan</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge badge-live"><span class="dot-live"></span>LIVE</span>
+      <span class="badge badge-blue" id="userBadge">SISWA</span>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="showTab('absen')">✏️ Input Absensi</button>
+    <button class="nav-tab hidden" id="tabRekap" onclick="showTab('rekap')">📋 Data Rekap</button>
+    <button class="nav-tab hidden" id="tabStats" onclick="showTab('stats')">📊 Statistik</button>
+    <button class="nav-tab hidden" id="tabSurat" onclick="showTab('surat')">📄 Bukti Surat</button>
+  </div>
+
+  <div class="main-content">
+
+    <!-- ── TAB ABSEN ── -->
+    <div id="tabAbsen">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-title-dot"></span>Input Absensi Hari Ini
+        </div>
+        <div class="date-pill">📅 <span id="dateDisplay"></span></div>
+      </div>
+
+      <div id="timeLockBanner" class="alert alert-warning hidden">
+        <span class="alert-icon">⏰</span>
+        <span id="timeLockMsg"></span>
+      </div>
+
+      <div id="siswaInfoPanel" class="alert alert-info hidden">
+        <span class="alert-icon">ℹ️</span>
+        <span>Klik tombol <strong>✓ Hadir</strong> untuk membuka kamera selfie. Foto wajib diambil sebagai bukti. Status Izin/Sakit wajib unggah surat.</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daftar Siswa</div>
+          <div class="quick-bar" id="quickSetBar" style="margin:0">
+            <span class="quick-label">Set semua:</span>
+            <button class="btn-quick hadir" id="btnSetAllH" onclick="setAll('H')">✓ Hadir</button>
+            <button class="btn-quick reset" onclick="setAll('')">↺ Reset</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="attendance-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Siswa</th>
+                <th>JK</th>
+                <th>Status Kehadiran</th>
+                <th>Waktu Absen</th>
+                <th>Foto</th>
+              </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="summary-bar" id="absenSummaryBar"></div>
+        <button class="btn-save" id="btnSave" onclick="saveAbsen()">Simpan Absensi →</button>
+      </div>
+    </div>
+
+    <!-- ── TAB REKAP ── -->
+    <div id="tabRekapContent" class="hidden">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-title-dot"></span>Data Rekap Absensi
+        </div>
+        <div class="filter-bar">
+          <select class="filter-select" id="filterDate" onchange="renderRekap()">
+            <option value="">Semua Tanggal</option>
+          </select>
+          <select class="filter-select" id="filterStatus" onchange="renderRekap()">
+            <option value="">Semua Status</option>
+            <option value="H">Hadir</option>
+            <option value="S">Sakit</option>
+            <option value="I">Izin</option>
+            <option value="TK">Tidak Ada Keterangan</option>
+          </select>
+          <!-- TOMBOL ADMIN: hanya terlihat di seksi ini yang sudah difilter role -->
+          <div class="admin-actions" id="adminActions">
+            <button class="btn-export" onclick="exportCSV()">⬇️ Unduh Rekap (CSV)</button>
+            <button class="btn-danger" onclick="clearAllData()">🗑 Hapus Semua</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Log Absensi Lengkap</div>
+          <span class="badge badge-blue" id="rekapCount">0 record</span>
+        </div>
+        <div class="table-wrap">
+          <table class="rekap-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Nama Siswa</th>
+                <th>JK</th>
+                <th>Status</th>
+                <th>Waktu Absen</th>
+                <th>Foto</th>
+                <th>Surat</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB STATS ── -->
+    <div id="tabStatsContent" class="hidden">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-title-dot"></span>Statistik & Grafik
+        </div>
+        <select class="filter-select" id="statsDateFilter" onchange="renderStats()">
+          <option value="">Semua Tanggal</option>
+        </select>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-label">Status Kehadiran — Batang</div>
+          <canvas id="chartBar" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-label">Proporsi Kehadiran — Donut</div>
+          <canvas id="chartPie" height="180"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-bottom:1.5rem">
+        <div class="chart-label">Tren Kehadiran 7 Hari Terakhir</div>
+        <canvas id="chartTrend" height="120"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Rekap Per Siswa</div></div>
+        <div class="table-wrap">
+          <table class="rekap-table">
+            <thead>
+              <tr><th>No</th><th>Nama Siswa</th><th>JK</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Tdk Ket.</th><th>Total</th><th>% Hadir</th></tr>
+            </thead>
+            <tbody id="statsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB SURAT ── -->
+    <div id="tabSuratContent" class="hidden">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-title-dot"></span>Manajemen Surat Bukti
+        </div>
+      </div>
+      <div class="info-card">
+        📄 <strong>Arsip Surat Digital</strong> — Siswa yang Izin atau Sakit wajib mengunggah foto surat. Sekretaris memeriksa surat di sini tanpa perlu mengumpulkan kertas fisik.
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Daftar Surat Masuk</div></div>
+        <div class="table-wrap">
+          <table class="rekap-table">
+            <thead>
+              <tr><th>No</th><th>Tanggal</th><th>Nama Siswa</th><th>Status</th><th>File Surat</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="suratTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /mainApp -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ══ MODAL FOTO SELFIE ══ -->
+<div id="fotoModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📷 Verifikasi Selfie Kehadiran</div>
+      <button class="btn-close" onclick="closeFotoModal()">✕ Tutup</button>
+    </div>
+    <div class="modal-body">
+      <div id="fotoStudentName" style="font-size:.95rem;font-weight:700;margin-bottom:1rem;color:var(--text)"></div>
+
+      <div id="cameraSection">
+        <video id="cameraView" autoplay playsinline></video>
+        <div class="camera-ctrl">
+          <button class="btn-cam primary" onclick="ambilFoto()">📸 Ambil Foto</button>
+          <button class="btn-cam secondary" onclick="flipCamera()">🔄 Balik Kamera</button>
+          <button class="btn-cam danger" onclick="closeFotoModal()">✕ Batal</button>
+        </div>
+        <div class="photo-info" id="cameraInfo">
+          📍 Lokasi: memuat...<br>
+          ⏰ Waktu: <span id="cameraTime"></span><br>
+          📱 Device ID: <span id="cameraDeviceId"></span>
+        </div>
+      </div>
+
+      <div id="previewSection" style="display:none">
+        <canvas id="photoCanvas" style="width:100%;display:block;border-radius:var(--radius-sm);"></canvas>
+        <div class="photo-info" id="photoMeta"></div>
+        <div class="camera-ctrl">
+          <button class="btn-cam primary" onclick="konfirmasiFoto()">✓ Gunakan Foto Ini</button>
+          <button class="btn-cam secondary" onclick="ulangiPhoto()">↩ Ambil Ulang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL SURAT ══ -->
+<div id="suratModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📄 Unggah Surat Bukti</div>
+      <button class="btn-close" onclick="closeSuratModal()">✕ Tutup</button>
+    </div>
+    <div class="modal-body">
+      <div id="suratStudentName" style="font-size:.95rem;font-weight:700;margin-bottom:.25rem;color:var(--text)"></div>
+      <div id="suratStatusLabel" style="font-size:.72rem;font-weight:600;color:var(--yellow);margin-bottom:1rem"></div>
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="suratFile" accept="image/*,.pdf" onchange="handleSuratFile(event)">
+        <div class="upload-zone-text">
+          📎 Klik atau seret file ke sini<br>
+          <span style="font-size:.65rem;opacity:.7">Format: JPG, PNG, PDF — maks 5MB</span>
+        </div>
+      </div>
+
+      <div id="uploadPreview" class="upload-preview hidden">
+        <div class="upload-icon">📄</div>
+        <div>
+          <div class="upload-filename" id="uploadFilename"></div>
+          <div style="font-size:.65rem;color:var(--text-3)" id="uploadFilesize"></div>
+        </div>
+        <button onclick="clearSuratUpload()" style="margin-left:auto;background:transparent;border:none;color:var(--red);font-size:1.1rem;cursor:pointer">✕</button>
+      </div>
+
+      <div class="camera-ctrl" style="margin-top:1rem">
+        <button class="btn-cam primary" onclick="simpanSurat()">✓ Simpan Surat</button>
+        <button class="btn-cam danger" onclick="closeSuratModal()">✕ Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL LIHAT FOTO ══ -->
+<div id="viewFotoModal" class="modal-overlay hidden" onclick="if(event.target===this)closeViewFoto()">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">📷 Bukti Foto Kehadiran</div>
+      <button class="btn-close" onclick="closeViewFoto()">✕ Tutup</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <img id="viewFotoImg" style="width:100%;display:block;border-radius:0 0 14px 14px">
+      <div class="photo-info" id="viewFotoMeta" style="margin:.75rem;border-radius:var(--radius-sm)"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//   CONFIG & DATA
+// ═══════════════════════════════════
+const DB_KEY  = 'absensiXPSPT1_v4';
+const DEV_KEY = 'deviceId_XPSPT1';
+
+const STUDENTS = [
+  { id:1,  name:'ADILLA STIA NOOR ALIKA',           gender:'P' },
+  { id:2,  name:'AHMAD ATHIAN RASYID MIRZA',         gender:'L' },
+  { id:3,  name:'AMANDA DWI KURNIA PUTRI',           gender:'P' },
+  { id:4,  name:'APRILIA MULIA SANDRA',              gender:'P' },
+  { id:5,  name:'ARUM PUJA CAHYANI',                 gender:'P' },
+  { id:6,  name:'AYUSSI AMELIA',                     gender:'P' },
+  { id:7,  name:'BELLA RAHMADANI',                   gender:'P' },
+  { id:8,  name:'DINDA SANTIKA PUTRI',               gender:'P' },
+  { id:9,  name:'DIYAH AYU CIPTA HENING TIYAS',      gender:'P' },
+  { id:10, name:'EVA MULYANA',                       gender:'P' },
+  { id:11, name:'FAHRI MUHAMMAD',                    gender:'L' },
+  { id:12, name:'FERDIANSYAH SAPUTRA',               gender:'L' },
+  { id:13, name:'GALUH ANUGRAH',                     gender:'L' },
+  { id:14, name:'ISMAYANTI OLIVIA',                  gender:'P' },
+  { id:15, name:'JEMI IRAWAN',                       gender:'L' },
+  { id:16, name:'KARUNIA RAHMA HIDAYAH',             gender:'P' },
+  { id:17, name:'KEISHA PUTRI WIJAYA',               gender:'P' },
+  { id:18, name:'LINTANG NOVITA SARI RUDISTIRA',     gender:'P' },
+  { id:19, name:'MAULIDYA HEFI SYAHRANI',            gender:'P' },
+  { id:20, name:'MUHAMMAD NIRWANSYAH',               gender:'L' },
+  { id:21, name:'NADIA FITRIANI',                    gender:'P' },
+  { id:22, name:'NAIZA SOPHA PUTRI',                 gender:'P' },
+  { id:23, name:'NAYLA SHADA',                       gender:'P' },
+  { id:24, name:'NUFAIL ARFAZKA',                    gender:'L' },
+  { id:25, name:'NUR WANDA YANTI',                   gender:'P' },
+  { id:26, name:'QUENSY LEORA NETHANYA RIZKY',       gender:'P' },
+  { id:27, name:'RAISSA GRIMONIA LEKSONO',           gender:'P' },
+  { id:28, name:'RANDI AHMAD',                       gender:'L' },
+  { id:29, name:'RHAISA GHESTA',                     gender:'P' },
+  { id:30, name:'RIZKY AULIA',                       gender:'L' },
+  { id:31, name:'SAFIRA NURHALIZA',                  gender:'P' },
+  { id:32, name:'SEMMA AZZAHRA SUFTA',               gender:'P' },
+  { id:33, name:'SHERLY AIRA MAHARANI',              gender:'P' },
+  { id:34, name:'SYAIDATI SITI ZAHRATUL UYUN',       gender:'P' },
+  { id:35, name:'YEHEZKIEL EFRADA SIAHAAN',          gender:'L' },
+  { id:36, name:'YOSSI SAULINA MANULLANG',           gender:'P' }
+];
+
+// Password hashing (simple obfuscation)
+function hashPass(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+
+const ACCOUNTS = {
+  'sekretaris': { passHash: hashPass('Pengurus1'), role: 'sekretaris', studentId: null },
+  'walikelas':  { passHash: hashPass('WaliKelas1'), role: 'walikelas', studentId: null },
+};
+STUDENTS.forEach(s => {
+  ACCOUNTS['nis_' + String(s.id).padStart(2, '0')] = { passHash: hashPass('broadcast1'), role: 'siswa', studentId: s.id };
+});
+
+const ADMIN_ROLES = ['sekretaris', 'walikelas'];
+let currentRole     = 'siswa';
+let currentStudentId = null;
+let attendance      = {};   // idx → { status, foto, fotoMeta, suratData, suratName, waktu }
+let absenAllowed    = false;
+let currentStream   = null;
+let facingMode      = 'user';
+let fotoTarget      = null;
+let suratTarget     = null;
+let suratFileData   = null;
+let capturedFotoData = null;
+let capturedFotoMeta = null;
+let chartBar = null, chartPie = null, chartTrend = null;
+
+// ═══════════════════════════════════
+//   DEVICE ID
+// ═══════════════════════════════════
+function getDeviceId() {
+  let id = localStorage.getItem(DEV_KEY);
+  if (!id) {
+    id = 'DEV-' + Math.random().toString(36).substr(2,9).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+    localStorage.setItem(DEV_KEY, id);
+  }
+  return id;
+}
+const DEVICE_ID = getDeviceId();
+
+// ═══════════════════════════════════
+//   STORAGE (instan, tanpa refresh)
+// ═══════════════════════════════════
+function loadDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY) || '{"records":[],"suratList":[]}'); }
+  catch { return { records: [], suratList: [] }; }
+}
+function saveDB(d) {
+  localStorage.setItem(DB_KEY, JSON.stringify(d));
+}
+let db = loadDB();
+
+// ═══════════════════════════════════
+//   DATE / TIME HELPERS
+// ═══════════════════════════════════
+function todayKey()  { return new Date().toISOString().split('T')[0]; }
+function todayStr()  {
+  return new Date().toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+function nowTimestamp() {
+  // Returns: "17/05/2026, 14:30"
+  const n = new Date();
+  const dd = String(n.getDate()).padStart(2,'0');
+  const mm = String(n.getMonth()+1).padStart(2,'0');
+  const yyyy = n.getFullYear();
+  const hh = String(n.getHours()).padStart(2,'0');
+  const min = String(n.getMinutes()).padStart(2,'0');
+  return `${dd}/${mm}/${yyyy}, ${hh}:${min}`;
+}
+function nowFull() {
+  return new Date().toLocaleString('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit', day:'numeric', month:'short', year:'numeric' });
+}
+function formatDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+function isWeekday()    { const d = new Date().getDay(); return d >= 1 && d <= 5; }
+function isAbsenTime()  { const n = new Date(); const t = n.getHours()*60 + n.getMinutes(); return t >= 5*60 && t < 10*60; }
+function isSuratTime()  { const n = new Date(); const t = n.getHours()*60 + n.getMinutes(); return t >= 5*60 && t < 15*60+20; }
+function checkAbsenAllowed() {
+  if (!isWeekday()) return { ok: false, msg: "⛔ Absensi hanya tersedia Senin–Jum'at. Hari ini libur / akhir pekan." };
+  if (!isAbsenTime()) {
+    const h = new Date().getHours();
+    if (h < 5) return { ok: false, msg: '⏳ Absensi belum dibuka. Akan dibuka pukul 05:00 pagi.' };
+    return { ok: false, msg: '🔒 Waktu absensi sudah ditutup (05:00–10:00). Siswa yang tidak mengisi dianggap Tidak Ada Keterangan.' };
+  }
+  return { ok: true };
+}
+
+// ═══════════════════════════════════
+//   TOAST
+// ═══════════════════════════════════
+function showToast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ═══════════════════════════════════
+//   LOGIN
+// ═══════════════════════════════════
+function setRole(r) {
+  currentRole = r;
+  document.querySelectorAll('.role-tab').forEach((b, i) => {
+    b.classList.toggle('active', ['siswa','sekretaris','walikelas'][i] === r);
+  });
+  const userInput = document.getElementById('loginUser');
+  const userLabel = document.getElementById('loginUserLabel');
+  if (r === 'siswa') { userLabel.textContent = 'NIS SISWA'; userInput.placeholder = 'Contoh: nis_01'; }
+  else { userLabel.textContent = 'USERNAME'; userInput.placeholder = r; }
+  document.getElementById('loginError').textContent = '';
+}
+
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const err  = document.getElementById('loginError');
+  if (!user) { err.textContent = '⚠ Masukkan username / NIS'; return; }
+  const acc = ACCOUNTS[user];
+  if (!acc || acc.passHash !== hashPass(pass)) {
+    err.textContent = '⚠ Username / kode akses salah — akses ditolak';
+    return;
+  }
+  currentRole = acc.role;
+  currentStudentId = acc.studentId;
+  document.getElementById('loginScreen').style.opacity = '0';
+  document.getElementById('loginScreen').style.transition = 'opacity .4s';
+  setTimeout(() => {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    initApp();
+  }, 400);
+}
+
+function logout() {
+  stopCamera();
+  destroyCharts();
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginScreen').style.opacity = '1';
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginError').textContent = '';
+  attendance = {};
+  db = loadDB();
+}
+
+// ═══════════════════════════════════
+//   INIT APP
+// ═══════════════════════════════════
+function initApp() {
+  const labels = { siswa: 'SISWA', sekretaris: 'SEKRETARIS', walikelas: 'WALI KELAS' };
+  document.getElementById('userBadge').textContent = labels[currentRole];
+
+  const isAdmin = ADMIN_ROLES.includes(currentRole);
+  document.getElementById('tabRekap').classList.toggle('hidden', !isAdmin);
+  document.getElementById('tabStats').classList.toggle('hidden', !isAdmin);
+  document.getElementById('tabSurat').classList.toggle('hidden', !isAdmin);
+  document.getElementById('siswaInfoPanel').classList.toggle('hidden', currentRole !== 'siswa');
+  document.getElementById('btnSetAllH').classList.toggle('hidden', currentRole === 'siswa');
+
+  document.getElementById('dateDisplay').textContent = todayStr();
+
+  const check = checkAbsenAllowed();
+  absenAllowed = check.ok;
+  if (isAdmin) absenAllowed = true;
+
+  const banner  = document.getElementById('timeLockBanner');
+  const saveBtn = document.getElementById('btnSave');
+  const quickBar = document.getElementById('quickSetBar');
+  if (!absenAllowed) {
+    banner.classList.remove('hidden');
+    document.getElementById('timeLockMsg').textContent = check.msg;
+    saveBtn.disabled = true;
+    quickBar.style.opacity = '0.4';
+    quickBar.style.pointerEvents = 'none';
+  } else {
+    banner.classList.add('hidden');
+    saveBtn.disabled = false;
+    quickBar.style.opacity = '';
+    quickBar.style.pointerEvents = '';
+  }
+
+  // Preload today's saved records into attendance map
+  attendance = {};
+  db.records.filter(r => r.date === todayKey()).forEach(r => {
+    const idx = STUDENTS.findIndex(s => s.id === r.studentId);
+    if (idx !== -1) {
+      attendance[idx] = {
+        status: r.status, foto: r.foto, fotoMeta: r.fotoMeta,
+        suratData: r.suratData, suratName: r.suratName,
+        waktu: r.waktu || null
+      };
+    }
+  });
+
+  buildStudentTable();
+  updateSummary();
+  showTab('absen');
+}
+
+// ═══════════════════════════════════
+//   BUILD STUDENT TABLE
+// ═══════════════════════════════════
+function buildStudentTable() {
+  const tbody = document.getElementById('studentTable');
+  tbody.innerHTML = '';
+
+  STUDENTS.forEach((s, i) => {
+    const isSiswa  = currentRole === 'siswa';
+    const isMyRow  = isSiswa && s.id === currentStudentId;
+    const canEdit  = !isSiswa || isMyRow;
+    const att      = attendance[i] || {};
+
+    const tr = document.createElement('tr');
+    if (isSiswa && !isMyRow) tr.style.opacity = '0.35';
+
+    const gClass = s.gender === 'P' ? 'gender-p' : 'gender-l';
+    const gLabel = s.gender === 'P' ? '♀ P' : '♂ L';
+
+    // Status buttons cell
+    let actionCell;
+    if (!absenAllowed && !ADMIN_ROLES.includes(currentRole)) {
+      actionCell = `<span class="no-action">Waktu absensi ditutup</span>`;
+    } else if (!canEdit) {
+      actionCell = `<span class="no-action">Hanya absen diri sendiri</span>`;
+    } else {
+      actionCell = `
+        <div class="status-group">
+          <button class="status-btn hadir${att.status==='H'?' active':''}" onclick="handleStatus(${i},'H')">✓ Hadir</button>
+          <button class="status-btn sakit${att.status==='S'?' active':''}" onclick="handleStatus(${i},'S')">⚕ Sakit</button>
+          <button class="status-btn izin${att.status==='I'?' active':''}"  onclick="handleStatus(${i},'I')">📝 Izin</button>
+          ${ADMIN_ROLES.includes(currentRole) ? `<button class="status-btn tk${att.status==='TK'?' active':''}" onclick="handleStatus(${i},'TK')">— Tdk Ket.</button>` : ''}
+        </div>`;
+    }
+
+    // Waktu absen cell — FITUR BARU
+    const waktuCell = att.waktu
+      ? `<span style="font-size:.7rem;color:var(--text-2)">${att.waktu}</span>`
+      : `<span style="font-size:.7rem;color:var(--text-3)">—</span>`;
+
+    // Foto cell
+    let fotoCell;
+    if (att.foto) {
+      fotoCell = `<img src="${att.foto}" class="foto-thumb" onclick="viewFoto(${i})" title="Klik untuk lihat foto">`;
+    } else if (att.status === 'H') {
+      fotoCell = `<div class="no-foto" title="Belum ada foto" style="border-color:#fca5a5;color:var(--red)">⚠</div>`;
+    } else {
+      fotoCell = `<div class="no-foto">—</div>`;
+    }
+
+    tr.innerHTML = `
+      <td class="student-no">${String(i+1).padStart(2,'0')}</td>
+      <td class="student-name">${s.name}</td>
+      <td><span class="gender-pill ${gClass}">${gLabel}</span></td>
+      <td>${actionCell}</td>
+      <td>${waktuCell}</td>
+      <td>${fotoCell}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ═══════════════════════════════════
+//   HANDLE STATUS
+// ═══════════════════════════════════
+function handleStatus(idx, status) {
+  if (!attendance[idx]) attendance[idx] = {};
+  attendance[idx].status = status;
+
+  // Catat waktu absen otomatis saat status dipilih
+  if (!attendance[idx].waktu) {
+    attendance[idx].waktu = nowTimestamp();
+  }
+
+  if (status === 'H') {
+    if (currentRole === 'siswa') {
+      openFotoModal(idx);
+      return; // waktu akan di-set ulang saat foto dikonfirmasi
+    }
+  } else if (status === 'I' || status === 'S') {
+    // Cek batas waktu upload surat (05:00–15:20), admin bebas
+    if (!ADMIN_ROLES.includes(currentRole) && isWeekday() && !isSuratTime()) {
+      showToast('🔒 Batas unggah surat sudah lewat (maks 15:20)', 'error');
+      attendance[idx] = {};
+      buildStudentTable();
+      updateSummary();
+      return;
+    }
+    openSuratModal(idx, status);
+  }
+  buildStudentTable();
+  updateSummary();
+}
+
+function setAll(status) {
+  if (currentRole === 'siswa') return;
+  STUDENTS.forEach((_, i) => {
+    if (status) {
+      if (!attendance[i]) attendance[i] = {};
+      attendance[i].status = status;
+      if (!attendance[i].waktu) attendance[i].waktu = nowTimestamp();
+    } else {
+      attendance[i] = {};
+    }
+  });
+  buildStudentTable();
+  updateSummary();
+}
+
+function updateSummary() {
+  const vals = Object.values(attendance);
+  const h  = vals.filter(a => a.status === 'H').length;
+  const s  = vals.filter(a => a.status === 'S').length;
+  const iz = vals.filter(a => a.status === 'I').length;
+  const tk = vals.filter(a => a.status === 'TK').length;
+  const tot = STUDENTS.length;
+  const n = tot - h - s - iz - tk;
+  document.getElementById('absenSummaryBar').innerHTML = `
+    <span class="summary-chip chip-h">✓ ${h} Hadir</span>
+    <span class="summary-chip chip-s">⚕ ${s} Sakit</span>
+    <span class="summary-chip chip-i">📝 ${iz} Izin</span>
+    <span class="summary-chip chip-a">— ${tk} Tdk Ket.</span>
+    <span class="summary-chip chip-n">? ${n} Belum</span>`;
+}
+
+// ═══════════════════════════════════
+//   SAVE ABSEN (langsung update DB → tampilan)
+// ═══════════════════════════════════
+function saveAbsen() {
+  if (!absenAllowed) { showToast('⏰ Waktu absensi ditutup', 'error'); return; }
+
+  if (currentRole === 'siswa') {
+    const myIdx = STUDENTS.findIndex(s => s.id === currentStudentId);
+    if (myIdx === -1) return;
+    const att = attendance[myIdx];
+    if (!att?.status) { showToast('⚠ Pilih status kehadiran dulu!', 'error'); return; }
+    if (att.status === 'H' && !att.foto) { showToast('📷 Wajib selfie untuk status Hadir!', 'error'); return; }
+    if ((att.status === 'I' || att.status === 'S') && !att.suratData) { showToast('📄 Wajib unggah surat untuk Izin/Sakit!', 'error'); return; }
+    saveSingleRecord(myIdx);
+    showToast('✓ Absensi berhasil disimpan!', 'success');
+  } else {
+    const today = todayKey();
+    // Auto TK (tidak ada keterangan) for unset
+    STUDENTS.forEach((_, i) => {
+      if (!attendance[i]?.status) {
+        attendance[i] = { status: 'TK', waktu: nowTimestamp() };
+      }
+    });
+    db.records = db.records.filter(r => r.date !== today);
+    STUDENTS.forEach((s, i) => {
+      const att = attendance[i] || {};
+      db.records.push({
+        date: today, studentId: s.id, name: s.name, gender: s.gender,
+        status: att.status || 'TK',
+        waktu: att.waktu || nowTimestamp(),
+        foto: att.foto || null, fotoMeta: att.fotoMeta || null,
+        suratData: att.suratData || null, suratName: att.suratName || null,
+        savedAt: nowFull(), deviceId: DEVICE_ID
+      });
+    });
+    saveDB(db);
+    showToast(`✓ Absensi ${STUDENTS.length} siswa berhasil disimpan!`, 'success');
+    buildStudentTable();
+    updateSummary();
+  }
+}
+
+function saveSingleRecord(idx) {
+  const s   = STUDENTS[idx];
+  const att = attendance[idx] || {};
+  const today = todayKey();
+  db.records = db.records.filter(r => !(r.date === today && r.studentId === s.id));
+  db.records.push({
+    date: today, studentId: s.id, name: s.name, gender: s.gender,
+    status: att.status || 'TK',
+    waktu: att.waktu || nowTimestamp(),
+    foto: att.foto || null, fotoMeta: att.fotoMeta || null,
+    suratData: att.suratData || null, suratName: att.suratName || null,
+    savedAt: nowFull(), deviceId: DEVICE_ID
+  });
+  saveDB(db);
+}
+
+// ═══════════════════════════════════
+//   FOTO MODAL (SISWA)
+// ═══════════════════════════════════
+function openFotoModal(idx) {
+  fotoTarget = idx;
+  document.getElementById('fotoStudentName').textContent = '👤 ' + STUDENTS[idx].name;
+  document.getElementById('cameraSection').style.display  = 'block';
+  document.getElementById('previewSection').style.display = 'none';
+  document.getElementById('fotoModal').classList.remove('hidden');
+  document.getElementById('cameraDeviceId').textContent = DEVICE_ID.slice(0,20) + '...';
+  updateCameraTime();
+  startCamera();
+}
+function closeFotoModal() {
+  document.getElementById('fotoModal').classList.add('hidden');
+  stopCamera();
+  if (fotoTarget !== null && currentRole === 'siswa' && !attendance[fotoTarget]?.foto) {
+    attendance[fotoTarget] = {};
+    buildStudentTable();
+    updateSummary();
+  }
+  fotoTarget = null;
+}
+function updateCameraTime() {
+  document.getElementById('cameraTime').textContent = nowFull();
+  if (!document.getElementById('fotoModal').classList.contains('hidden'))
+    setTimeout(updateCameraTime, 1000);
+}
+function startCamera() {
+  stopCamera();
+  navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false })
+    .then(stream => {
+      currentStream = stream;
+      document.getElementById('cameraView').srcObject = stream;
+      navigator.geolocation?.getCurrentPosition(
+        pos => { document.getElementById('cameraInfo').children[0].textContent = '📍 Lokasi: ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5); },
+        ()  => { document.getElementById('cameraInfo').children[0].textContent = '📍 Lokasi: Tidak tersedia'; }
+      );
+    })
+    .catch(err => { showToast('📷 Kamera tidak bisa diakses: ' + err.message, 'error'); closeFotoModal(); });
+}
+function stopCamera() {
+  if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
+}
+function flipCamera() { facingMode = facingMode === 'user' ? 'environment' : 'user'; startCamera(); }
+function ambilFoto() {
+  const video  = document.getElementById('cameraView');
+  const canvas = document.getElementById('photoCanvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  ctx.drawImage(video, 0, 0);
+  const meta = nowFull() + ' | ' + DEVICE_ID.slice(0,16);
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.fillRect(0, canvas.height-36, canvas.width, 36);
+  ctx.fillStyle = '#60a5fa';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('⏰ ' + meta, 10, canvas.height - 12);
+  capturedFotoData = canvas.toDataURL('image/jpeg', 0.85);
+  capturedFotoMeta = '📷 ' + nowFull() + ' | 📱 ' + DEVICE_ID.slice(0,20) + '...';
+  document.getElementById('cameraSection').style.display  = 'none';
+  document.getElementById('previewSection').style.display = 'block';
+  document.getElementById('photoMeta').textContent = capturedFotoMeta;
+  stopCamera();
+}
+function ulangiPhoto() {
+  capturedFotoData = null;
+  document.getElementById('cameraSection').style.display  = 'block';
+  document.getElementById('previewSection').style.display = 'none';
+  startCamera();
+}
+function konfirmasiFoto() {
+  if (fotoTarget === null) return;
+  if (!attendance[fotoTarget]) attendance[fotoTarget] = {};
+  attendance[fotoTarget].foto     = capturedFotoData;
+  attendance[fotoTarget].fotoMeta = capturedFotoMeta;
+  attendance[fotoTarget].status   = 'H';
+  attendance[fotoTarget].waktu    = nowTimestamp(); // timestamp saat foto dikonfirmasi
+  document.getElementById('fotoModal').classList.add('hidden');
+  stopCamera();
+  buildStudentTable();
+  updateSummary();
+  showToast('📷 Foto diambil — status Hadir tercatat!', 'success');
+  fotoTarget = null;
+}
+function viewFoto(idx) {
+  const att = attendance[idx];
+  if (!att?.foto) return;
+  document.getElementById('viewFotoImg').src = att.foto;
+  document.getElementById('viewFotoMeta').textContent = att.fotoMeta || '';
+  document.getElementById('viewFotoModal').classList.remove('hidden');
+}
+function closeViewFoto() { document.getElementById('viewFotoModal').classList.add('hidden'); }
+
+// ═══════════════════════════════════
+//   SURAT MODAL
+// ═══════════════════════════════════
+function openSuratModal(idx, status) {
+  suratTarget = idx; suratFileData = null;
+  document.getElementById('suratStudentName').textContent = '👤 ' + STUDENTS[idx].name;
+  document.getElementById('suratStatusLabel').textContent = 'Status: ' + (status === 'I' ? '📝 IZIN' : '⚕ SAKIT') + ' — Wajib upload surat';
+  document.getElementById('uploadPreview').classList.add('hidden');
+  document.getElementById('suratFile').value = '';
+  document.getElementById('suratModal').classList.remove('hidden');
+}
+function closeSuratModal() {
+  document.getElementById('suratModal').classList.add('hidden');
+  suratTarget = null; suratFileData = null;
+}
+function handleSuratFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5*1024*1024) { showToast('⚠ File terlalu besar (maks 5MB)', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    suratFileData = ev.target.result;
+    document.getElementById('uploadFilename').textContent = file.name;
+    document.getElementById('uploadFilesize').textContent = (file.size/1024).toFixed(1) + ' KB';
+    document.getElementById('uploadPreview').classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+function clearSuratUpload() {
+  suratFileData = null;
+  document.getElementById('uploadPreview').classList.add('hidden');
+  document.getElementById('suratFile').value = '';
+}
+function simpanSurat() {
+  if (!suratFileData) { showToast('⚠ Pilih file surat dulu!', 'error'); return; }
+  if (suratTarget === null) return;
+  if (!attendance[suratTarget]) attendance[suratTarget] = {};
+  attendance[suratTarget].suratData = suratFileData;
+  attendance[suratTarget].suratName = document.getElementById('uploadFilename').textContent;
+  closeSuratModal();
+  showToast('📄 Surat berhasil disimpan!', 'success');
+  buildStudentTable();
+}
+
+// ═══════════════════════════════════
+//   TABS
+// ═══════════════════════════════════
+function showTab(tab) {
+  ['tabAbsen','tabRekapContent','tabStatsContent','tabSuratContent'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  const map = { absen:'tabAbsen', rekap:'tabRekapContent', stats:'tabStatsContent', surat:'tabSuratContent' };
+  document.getElementById(map[tab]).classList.remove('hidden');
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  const tabs = document.querySelectorAll('.nav-tab:not(.hidden)');
+  const tabOrder = ['absen','rekap','stats','surat'];
+  const visibleOrder = tabOrder.filter(t => {
+    const btn = document.getElementById(t === 'absen' ? null : 'tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    return t === 'absen' || (btn && !btn.classList.contains('hidden'));
+  });
+  const visIdx = visibleOrder.indexOf(tab);
+  if (tabs[visIdx]) tabs[visIdx].classList.add('active');
+  if (tab === 'rekap') { updateFilters(); renderRekap(); }
+  if (tab === 'stats') { updateFilters(); renderStats(); }
+  if (tab === 'surat') { renderSurat(); }
+}
+
+// ═══════════════════════════════════
+//   FILTERS
+// ═══════════════════════════════════
+function updateFilters() {
+  const dates = [...new Set(db.records.map(r => r.date))].sort().reverse();
+  ['filterDate','statsDateFilter'].forEach(id => {
+    const sel = document.getElementById(id);
+    const val = sel.value;
+    sel.innerHTML = '<option value="">Semua Tanggal</option>' +
+      dates.map(d => `<option value="${d}">${formatDate(d)}</option>`).join('');
+    sel.value = val;
+  });
+}
+
+// ═══════════════════════════════════
+//   REKAP
+// ═══════════════════════════════════
+function renderRekap() {
+  const dateF = document.getElementById('filterDate').value;
+  const statF = document.getElementById('filterStatus').value;
+  let data = db.records;
+  if (dateF) data = data.filter(r => r.date === dateF);
+  if (statF) data = data.filter(r => r.status === statF);
+
+  document.getElementById('rekapCount').textContent = data.length + ' record';
+  const tbody = document.getElementById('rekapTable');
+
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:2rem;font-size:.8rem">Tidak ada data</td></tr>';
+    return;
+  }
+
+  const stMap   = { H:'Hadir', S:'Sakit', I:'Izin', TK:'Tdk Keterangan' };
+  const pillCls = { H:'pill-h', S:'pill-s', I:'pill-i', TK:'pill-tk' };
+
+  tbody.innerHTML = data.map((r, i) => {
+    const gLabel  = r.gender === 'P' ? '♀ P' : '♂ L';
+    const gClass  = r.gender === 'P' ? 'gender-p' : 'gender-l';
+    const st      = r.status || 'TK';
+    const fotoCell = r.foto
+      ? `<img src="${r.foto}" class="foto-thumb" onclick="viewFotoFromDB('${r.date}',${r.studentId})">`
+      : `<div class="no-foto">—</div>`;
+    const suratCell = r.suratData
+      ? `<span class="pill pill-h" style="cursor:pointer" onclick="viewSurat('${r.date}',${r.studentId})">📄 Ada</span>`
+      : `<span class="pill pill-tk">—</span>`;
+    return `<tr>
+      <td class="student-no">${i+1}</td>
+      <td style="font-size:.75rem;color:var(--text-2)">${formatDate(r.date)}</td>
+      <td style="font-weight:600">${r.name}</td>
+      <td><span class="gender-pill ${gClass}">${gLabel}</span></td>
+      <td><span class="pill ${pillCls[st]}">${stMap[st]}</span></td>
+      <td style="font-size:.72rem;color:var(--text-2)">${r.waktu || '—'}</td>
+      <td>${fotoCell}</td>
+      <td>${suratCell}</td>
+    </tr>`;
+  }).join('');
+}
+
+function viewFotoFromDB(date, studentId) {
+  const r = db.records.find(x => x.date === date && x.studentId === studentId);
+  if (!r?.foto) return;
+  document.getElementById('viewFotoImg').src = r.foto;
+  document.getElementById('viewFotoMeta').textContent = r.fotoMeta || '';
+  document.getElementById('viewFotoModal').classList.remove('hidden');
+}
+function viewSurat(date, studentId) {
+  const r = db.records.find(x => x.date === date && x.studentId === studentId);
+  if (!r?.suratData) return;
+  const w = window.open();
+  w.document.write('<img src="' + r.suratData + '" style="max-width:100%">');
+}
+
+// ═══════════════════════════════════
+//   EKSPOR CSV — FITUR BARU
+// ═══════════════════════════════════
+function exportCSV() {
+  const dateF = document.getElementById('filterDate').value;
+  const statF = document.getElementById('filterStatus').value;
+  let data = db.records;
+  if (dateF) data = data.filter(r => r.date === dateF);
+  if (statF) data = data.filter(r => r.status === statF);
+
+  if (!data.length) { showToast('⚠ Tidak ada data untuk diekspor', 'error'); return; }
+
+  const stMap = { H:'Hadir', S:'Sakit', I:'Izin', TK:'Tidak Ada Keterangan' };
+  const header = ['No','Tanggal','Nama Siswa','JK','Status','Waktu Absen','Ada Foto','Ada Surat'];
+  const rows = data.map((r, i) => [
+    i+1,
+    r.date,
+    r.name,
+    r.gender === 'P' ? 'Perempuan' : 'Laki-laki',
+    stMap[r.status] || r.status,
+    r.waktu || '',
+    r.foto ? 'Ya' : 'Tidak',
+    r.suratData ? 'Ya' : 'Tidak'
+  ]);
+
+  const csvContent = '\uFEFF' + [header, ...rows]
+    .map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))
+    .join('\r\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const label = dateF ? dateF : 'semua';
+  a.href = url;
+  a.download = `Rekap_Absensi_XPSPT1_${label}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ File CSV berhasil diunduh!', 'success');
+}
+
+// ═══════════════════════════════════
+//   HAPUS SEMUA DATA (Admin only — tombol hanya muncul di menu admin)
+// ═══════════════════════════════════
+function clearAllData() {
+  if (!ADMIN_ROLES.includes(currentRole)) { showToast('⛔ Akses ditolak', 'error'); return; }
+  if (!confirm('Hapus SEMUA data absensi? Tindakan ini tidak bisa dibatalkan.')) return;
+  db = { records: [], suratList: [] };
+  saveDB(db);
+  attendance = {};
+  showToast('🗑 Semua data dihapus', 'error');
+  renderRekap();
+  updateFilters();
+}
+
+// ═══════════════════════════════════
+//   STATS & CHARTS
+// ═══════════════════════════════════
+function destroyCharts() {
+  if (chartBar)   { chartBar.destroy();   chartBar   = null; }
+  if (chartPie)   { chartPie.destroy();   chartPie   = null; }
+  if (chartTrend) { chartTrend.destroy(); chartTrend = null; }
+}
+
+function renderStats() {
+  const dateF = document.getElementById('statsDateFilter').value;
+  let data = db.records;
+  if (dateF) data = data.filter(r => r.date === dateF);
+
+  const counts = { H:0, S:0, I:0, TK:0 };
+  data.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card stat-h"><div class="stat-num">${counts.H}</div><div class="stat-label">Hadir</div></div>
+    <div class="stat-card stat-s"><div class="stat-num">${counts.S}</div><div class="stat-label">Sakit</div></div>
+    <div class="stat-card stat-i"><div class="stat-num">${counts.I}</div><div class="stat-label">Izin</div></div>
+    <div class="stat-card stat-a"><div class="stat-num">${counts.TK}</div><div class="stat-label">Tdk Ket.</div></div>`;
+
+  destroyCharts();
+  const tickStyle = { color: '#94a3b8', font: { family: 'Poppins', size: 10 } };
+  const gridStyle = { color: '#e2e8f0' };
+  const baseOpts  = {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: tickStyle, grid: gridStyle },
+      y: { ticks: tickStyle, grid: gridStyle }
+    }
+  };
+
+  chartBar = new Chart(document.getElementById('chartBar'), {
+    type: 'bar',
+    data: {
+      labels: ['Hadir','Sakit','Izin','Tdk Ket.'],
+      datasets: [{
+        data: [counts.H, counts.S, counts.I, counts.TK],
+        backgroundColor: ['rgba(16,185,129,.75)','rgba(245,158,11,.75)','rgba(6,182,212,.75)','rgba(239,68,68,.75)'],
+        borderColor: ['#10b981','#f59e0b','#06b6d4','#ef4444'],
+        borderWidth: 1, borderRadius: 6
+      }]
+    },
+    options: baseOpts
+  });
+
+  chartPie = new Chart(document.getElementById('chartPie'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Hadir','Sakit','Izin','Tdk Ket.'],
+      datasets: [{
+        data: [counts.H, counts.S, counts.I, counts.TK],
+        backgroundColor: ['rgba(16,185,129,.85)','rgba(245,158,11,.85)','rgba(6,182,212,.85)','rgba(239,68,68,.85)'],
+        borderColor: '#fff', borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position:'bottom', labels:{ color:'#475569', font:{ family:'Poppins', size:11 }, padding:14 } }
+      }
+    }
+  });
+
+  const last7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    last7.push(d.toISOString().split('T')[0]);
+  }
+  const trendH  = last7.map(d => db.records.filter(r => r.date === d && r.status === 'H').length);
+  const trendTK = last7.map(d => db.records.filter(r => r.date === d && r.status === 'TK').length);
+
+  chartTrend = new Chart(document.getElementById('chartTrend'), {
+    type: 'line',
+    data: {
+      labels: last7.map(d => formatDate(d).replace(/\s\d{4}/, '')),
+      datasets: [
+        { label:'Hadir',    data:trendH,  borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.1)', tension:.3, fill:true, pointBackgroundColor:'#10b981', pointRadius:4 },
+        { label:'Tdk Ket.', data:trendTK, borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.07)',  tension:.3, fill:true, pointBackgroundColor:'#ef4444', pointRadius:4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels:{ color:'#475569', font:{ family:'Poppins', size:11 }}}},
+      scales: {
+        x: { ticks: tickStyle, grid: gridStyle },
+        y: { ticks: tickStyle, grid: gridStyle, min: 0 }
+      }
+    }
+  });
+
+  // Per-siswa table
+  const perSiswa = {};
+  STUDENTS.forEach(s => { perSiswa[s.id] = { no:s.id, name:s.name, gender:s.gender, H:0, S:0, I:0, TK:0, total:0 }; });
+  data.forEach(r => {
+    if (perSiswa[r.studentId]) { perSiswa[r.studentId][r.status || 'TK']++; perSiswa[r.studentId].total++; }
+  });
+  document.getElementById('statsTable').innerHTML = STUDENTS.map((s, i) => {
+    const p   = perSiswa[s.id];
+    const pct = p.total > 0 ? Math.round(p.H / p.total * 100) : 0;
+    const gClass = s.gender === 'P' ? 'gender-p' : 'gender-l';
+    const gLabel = s.gender === 'P' ? '♀ P' : '♂ L';
+    return `<tr>
+      <td class="student-no">${String(i+1).padStart(2,'0')}</td>
+      <td style="font-weight:600">${s.name}</td>
+      <td><span class="gender-pill ${gClass}">${gLabel}</span></td>
+      <td><span class="pill pill-h">${p.H}</span></td>
+      <td><span class="pill pill-s">${p.S}</span></td>
+      <td><span class="pill pill-i">${p.I}</span></td>
+      <td><span class="pill pill-tk">${p.TK}</span></td>
+      <td style="font-size:.75rem;color:var(--text-2)">${p.total}</td>
+      <td><span class="pill ${pct>=80?'pill-h':pct>=60?'pill-s':'pill-a'}">${pct}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════
+//   SURAT LIST
+// ═══════════════════════════════════
+function renderSurat() {
+  const suratRecords = db.records.filter(r => r.suratData);
+  const tbody = document.getElementById('suratTable');
+  if (!suratRecords.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:2rem;font-size:.8rem">Belum ada surat masuk</td></tr>';
+    return;
+  }
+  const stMap2  = { S:'⚕ Sakit', I:'📝 Izin' };
+  const pillCls2 = { S:'pill-s', I:'pill-i' };
+  tbody.innerHTML = suratRecords.map((r, i) => `<tr>
+    <td class="student-no">${i+1}</td>
+    <td style="font-size:.75rem;color:var(--text-2)">${formatDate(r.date)}</td>
+    <td style="font-weight:600">${r.name}</td>
+    <td><span class="pill ${pillCls2[r.status]||'pill-tk'}">${stMap2[r.status]||r.status}</span></td>
+    <td style="font-size:.72rem;color:var(--text-3)">${r.suratName || 'file'}</td>
+    <td><button onclick="viewSurat('${r.date}',${r.studentId})" class="btn-export" style="padding:.3rem .7rem;font-size:.68rem">👁 Lihat</button></td>
+  </tr>`).join('');
+}
+</script>
+</body>
+</html>
